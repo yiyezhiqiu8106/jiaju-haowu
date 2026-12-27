@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>视频好物挑选清单</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif}
+.wrap{display:flex;flex-direction:column;gap:10px;padding:12px;color:var(--foreground,#222);max-width:960px;margin:0 auto}
+.head h2{margin:0 0 4px;font-size:18px}.head p{margin:0;font-size:13px;color:var(--muted-foreground,#777)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--border,#ddd);background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer}
+.chip.on{border-color:var(--accent,#0a7);color:var(--accent,#0a7)}
+.gridwrap{border:1px solid var(--border,#ddd);border-radius:10px;padding:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--border,#ddd);border-radius:10px;overflow:hidden;background:var(--card,#fff);display:flex;flex-direction:column;transition:opacity .15s,border-color .15s}
+.card.sel-want{border-color:var(--accent,#0a7);box-shadow:0 0 0 1px var(--accent,#0a7)}
+.card.sel-no{opacity:.4}
+.thumb{position:relative;height:230px;overflow:hidden;background:#111}
+.thumb video,.thumb img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.badge{position:absolute;top:8px;left:8px;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;z-index:2}
+.body{padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.name{font-size:14px;font-weight:600}.desc{font-size:12px;color:var(--muted-foreground,#777);line-height:1.45;flex:1}
+.acts{display:flex;gap:8px;margin-top:6px}
+.btn{flex:1;border:1px solid var(--border,#ddd);background:transparent;color:inherit;border-radius:8px;padding:6px 0;font-size:13px;cursor:pointer}
+.card.sel-want .btn.want{background:var(--accent,#0a7);color:#fff;border-color:transparent}
+.card.sel-no .btn.no{background:rgba(220,80,60,.85);color:#fff;border-color:transparent}
+.foot{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border,#ddd);border-radius:10px;background:var(--card,#fff)}
+.count{font-size:14px;font-weight:600;flex:1}
+.sendbtn{background:var(--accent,#0a7);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:14px;cursor:pointer}
+.clearbtn{background:transparent;border:1px solid var(--border,#ddd);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;color:inherit}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:99}
+#modal .box{background:#fff;color:#222;border-radius:12px;padding:16px;max-width:420px;width:90%;max-height:80vh;display:flex;flex-direction:column;gap:10px}
+#modal textarea{width:100%;height:220px;font-size:13px;border:1px solid #ddd;border-radius:8px;padding:8px;resize:none}
+#modal button{border:none;border-radius:8px;padding:9px;font-size:14px;cursor:pointer}
+.copybtn{background:#0a7;color:#fff}.closebtn{background:#eee;color:#222}
+</style></head><body><div class="wrap">
+<div class="head"><h2>🛒 视频好物挑选清单（41件·视频版）</h2>
+<p>来自《哪个设计鬼才发明的，太有才了》。卡片滚到即自动播放演示。点「要」标记，选完点底部按钮把清单发给我，我去淘宝逐个挑选比价。</p></div>
+<div class="chips" id="chips">
+<button class="chip on" data-f="all" onclick="filt('all',this)">全部 <span id="n-all"></span></button>
+<button class="chip" data-f="star" onclick="filt('star',this)">⭐ 值得买 <span id="n-star"></span></button>
+<button class="chip" data-f="ok" onclick="filt('ok',this)">👍 看需求 <span id="n-ok"></span></button>
+<button class="chip" data-f="no" onclick="filt('no',this)">😐 一般般 <span id="n-no"></span></button>
+<button class="chip" onclick="allStar()">一键选全部⭐</button>
+</div>
+<div class="gridwrap"><div class="grid" id="grid"><div class="card" id="c-k01" data-id="k01" data-rating="ok" data-name="分格火锅拼盘" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k01.jpg" muted loop playsinline data-src="clips/k01.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">分格火锅拼盘</div><div class="desc">6格分类盛菜+可旋转，涮火锅取菜不乱序</div>
+<div class="acts"><button class="btn want" onclick="setState('k01','want')">要</button><button class="btn no" onclick="setState('k01','no')">不要</button></div></div></div>
+<div class="card" id="c-k02" data-id="k02" data-rating="star" data-name="多层洗菜沥水盆" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k02.jpg" muted loop playsinline data-src="clips/k02.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">多层洗菜沥水盆</div><div class="desc">上层滤篮下层接水，洗菜泥水分离</div>
+<div class="acts"><button class="btn want" onclick="setState('k02','want')">要</button><button class="btn no" onclick="setState('k02','no')">不要</button></div></div></div>
+<div class="card" id="c-k03" data-id="k03" data-rating="ok" data-name="分格果盘/零食盘" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k03.jpg" muted loop playsinline data-src="clips/k03.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">分格果盘/零食盘</div><div class="desc">花瓣多格分区，水果坚果糖果各归各位</div>
+<div class="acts"><button class="btn want" onclick="setState('k03','want')">要</button><button class="btn no" onclick="setState('k03','no')">不要</button></div></div></div>
+<div class="card" id="c-k04" data-id="k04" data-rating="ok" data-name="通用金属茶漏" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k04.jpg" muted loop playsinline data-src="clips/k04.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">通用金属茶漏</div><div class="desc">细密滤网过滤茶渣，杯壶通用好清洗</div>
+<div class="acts"><button class="btn want" onclick="setState('k04','want')">要</button><button class="btn no" onclick="setState('k04','no')">不要</button></div></div></div>
+<div class="card" id="c-k05" data-id="k05" data-rating="no" data-name="自动搅拌杯" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k05.jpg" muted loop playsinline data-src="clips/k05.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">自动搅拌杯</div><div class="desc">杯盖内置搅拌片，摇一摇混匀咖啡奶茶</div>
+<div class="acts"><button class="btn want" onclick="setState('k05','want')">要</button><button class="btn no" onclick="setState('k05','no')">不要</button></div></div></div>
+<div class="card" id="c-k06" data-id="k06" data-rating="ok" data-name="手冲咖啡/花茶壶" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k06.jpg" muted loop playsinline data-src="clips/k06.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">手冲咖啡/花茶壶</div><div class="desc">玻璃手冲壶带滤网，适合已有手冲习惯的人</div>
+<div class="acts"><button class="btn want" onclick="setState('k06','want')">要</button><button class="btn no" onclick="setState('k06','no')">不要</button></div></div></div>
+<div class="card" id="c-k07" data-id="k07" data-rating="star" data-name="水槽排水过滤网" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k07.jpg" muted loop playsinline data-src="clips/k07.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">水槽排水过滤网</div><div class="desc">拦菜叶残渣防堵管，立体结构不挡水，几块钱神器</div>
+<div class="acts"><button class="btn want" onclick="setState('k07','want')">要</button><button class="btn no" onclick="setState('k07','no')">不要</button></div></div></div>
+<div class="card" id="c-k08" data-id="k08" data-rating="no" data-name="筷子清洗沥水架" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k08.jpg" muted loop playsinline data-src="clips/k08.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">筷子清洗沥水架</div><div class="desc">洗筷子水流冲到位，兼做开瓶器杯垫</div>
+<div class="acts"><button class="btn want" onclick="setState('k08','want')">要</button><button class="btn no" onclick="setState('k08','no')">不要</button></div></div></div>
+<div class="card" id="c-k09" data-id="k09" data-rating="star" data-name="锅具置物架(分层)" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k09.jpg" muted loop playsinline data-src="clips/k09.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">锅具置物架(分层)</div><div class="desc">水槽下/台面分层放锅，层高可调，小厨房救命</div>
+<div class="acts"><button class="btn want" onclick="setState('k09','want')">要</button><button class="btn no" onclick="setState('k09','no')">不要</button></div></div></div>
+<div class="card" id="c-k10" data-id="k10" data-rating="star" data-name="按压式窄边米桶" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k10.jpg" muted loop playsinline data-src="clips/k10.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">按压式窄边米桶</div><div class="desc">密封储米防潮，按压出米带量杯，窄身贴墙</div>
+<div class="acts"><button class="btn want" onclick="setState('k10','want')">要</button><button class="btn no" onclick="setState('k10','no')">不要</button></div></div></div>
+<div class="card" id="c-k11" data-id="k11" data-rating="ok" data-name="调料架+按压龙头瓶" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k11.jpg" muted loop playsinline data-src="clips/k11.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">调料架+按压龙头瓶</div><div class="desc">酱油醋装按压瓶，定量取用不滴漏</div>
+<div class="acts"><button class="btn want" onclick="setState('k11','want')">要</button><button class="btn no" onclick="setState('k11','no')">不要</button></div></div></div>
+<div class="card" id="c-k12" data-id="k12" data-rating="ok" data-name="大开口杂粮储物盒" data-cat="厨房">
+<div class="thumb"><video preload="none" poster="thumbs/k12.jpg" muted loop playsinline data-src="clips/k12.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">大开口杂粮储物盒</div><div class="desc">10斤大容量整袋直倒不洒，密封存豆类谷物</div>
+<div class="acts"><button class="btn want" onclick="setState('k12','want')">要</button><button class="btn no" onclick="setState('k12','no')">不要</button></div></div></div>
+<div class="card" id="c-b01" data-id="b01" data-rating="star" data-name="马桶上方多层架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b01.jpg" muted loop playsinline data-src="clips/b01.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">马桶上方多层架</div><div class="desc">利用马桶上方死角，洗护纸巾毛巾分层放</div>
+<div class="acts"><button class="btn want" onclick="setState('b01','want')">要</button><button class="btn no" onclick="setState('b01','no')">不要</button></div></div></div>
+<div class="card" id="c-b02" data-id="b02" data-rating="star" data-name="伸缩折叠毛巾架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b02.jpg" muted loop playsinline data-src="clips/b02.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">伸缩折叠毛巾架</div><div class="desc">吸盘免打孔，用时拉开不用收起，租房友好</div>
+<div class="acts"><button class="btn want" onclick="setState('b02','want')">要</button><button class="btn no" onclick="setState('b02','no')">不要</button></div></div></div>
+<div class="card" id="c-b03" data-id="b03" data-rating="ok" data-name="壁挂隐形衣架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b03.jpg" muted loop playsinline data-src="clips/b03.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">壁挂隐形衣架</div><div class="desc">透明折叠贴墙，不占空间不破坏美观</div>
+<div class="acts"><button class="btn want" onclick="setState('b03','want')">要</button><button class="btn no" onclick="setState('b03','no')">不要</button></div></div></div>
+<div class="card" id="c-b04" data-id="b04" data-rating="ok" data-name="万能夹式置物架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b04.jpg" muted loop playsinline data-src="clips/b04.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">万能夹式置物架</div><div class="desc">夹具卡在玻璃隔断/台边，瓶罐上墙免打孔</div>
+<div class="acts"><button class="btn want" onclick="setState('b04','want')">要</button><button class="btn no" onclick="setState('b04','no')">不要</button></div></div></div>
+<div class="card" id="c-b05" data-id="b05" data-rating="star" data-name="吹风机壁挂架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b05.jpg" muted loop playsinline data-src="clips/b05.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">吹风机壁挂架</div><div class="desc">吹风机固定上墙，台面不再乱线一堆</div>
+<div class="acts"><button class="btn want" onclick="setState('b05','want')">要</button><button class="btn no" onclick="setState('b05','no')">不要</button></div></div></div>
+<div class="card" id="c-b06" data-id="b06" data-rating="no" data-name="智能感应出水器" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b06.jpg" muted loop playsinline data-src="clips/b06.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">智能感应出水器</div><div class="desc">挥手出水免接触，需供电，普通龙头可替代</div>
+<div class="acts"><button class="btn want" onclick="setState('b06','want')">要</button><button class="btn no" onclick="setState('b06','no')">不要</button></div></div></div>
+<div class="card" id="c-b07" data-id="b07" data-rating="star" data-name="吸盘可拆洗浴室架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b07.jpg" muted loop playsinline data-src="clips/b07.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">吸盘可拆洗浴室架</div><div class="desc">吸盘固定可整体取下清洗，不积水垢</div>
+<div class="acts"><button class="btn want" onclick="setState('b07','want')">要</button><button class="btn no" onclick="setState('b07','no')">不要</button></div></div></div>
+<div class="card" id="c-b08" data-id="b08" data-rating="ok" data-name="透明护肤品壁架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b08.jpg" muted loop playsinline data-src="clips/b08.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">透明护肤品壁架</div><div class="desc">护肤瓶罐上墙一目了然，台面清爽</div>
+<div class="acts"><button class="btn want" onclick="setState('b08','want')">要</button><button class="btn no" onclick="setState('b08','no')">不要</button></div></div></div>
+<div class="card" id="c-b09" data-id="b09" data-rating="ok" data-name="橱柜下抽拉收纳盒" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b09.jpg" muted loop playsinline data-src="clips/b09.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">橱柜下抽拉收纳盒</div><div class="desc">挂柜底抽拉取物，化妆棉湿巾藏起来</div>
+<div class="acts"><button class="btn want" onclick="setState('b09','want')">要</button><button class="btn no" onclick="setState('b09','no')">不要</button></div></div></div>
+<div class="card" id="c-b10" data-id="b10" data-rating="no" data-name="余量可视纸巾架" data-cat="浴室">
+<div class="thumb"><video preload="none" poster="thumbs/b10.jpg" muted loop playsinline data-src="clips/b10.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">余量可视纸巾架</div><div class="desc">透明侧板看剩余纸量</div>
+<div class="acts"><button class="btn want" onclick="setState('b10','want')">要</button><button class="btn no" onclick="setState('b10','no')">不要</button></div></div></div>
+<div class="card" id="c-d01" data-id="d01" data-rating="star" data-name="四面通风折叠晾衣架" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d01.jpg" muted loop playsinline data-src="clips/d01.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">四面通风折叠晾衣架</div><div class="desc">立体结构风干快，上午晒晚上干，可折叠</div>
+<div class="acts"><button class="btn want" onclick="setState('d01','want')">要</button><button class="btn no" onclick="setState('d01','no')">不要</button></div></div></div>
+<div class="card" id="c-d02" data-id="d02" data-rating="ok" data-name="窗台隐形晾晒架" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d02.jpg" muted loop playsinline data-src="clips/d02.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">窗台隐形晾晒架</div><div class="desc">贴窗台晒袜子内衣，不占室内空间</div>
+<div class="acts"><button class="btn want" onclick="setState('d02','want')">要</button><button class="btn no" onclick="setState('d02','no')">不要</button></div></div></div>
+<div class="card" id="c-d03" data-id="d03" data-rating="ok" data-name="隐藏式伸缩晾衣杆" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d03.jpg" muted loop playsinline data-src="clips/d03.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">隐藏式伸缩晾衣杆</div><div class="desc">卡墙缝/洗衣机上方，拉出晾衣收起隐形</div>
+<div class="acts"><button class="btn want" onclick="setState('d03','want')">要</button><button class="btn no" onclick="setState('d03','no')">不要</button></div></div></div>
+<div class="card" id="c-d04" data-id="d04" data-rating="ok" data-name="便携折叠衣架" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d04.jpg" muted loop playsinline data-src="clips/d04.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">便携折叠衣架</div><div class="desc">展开晒多件折成普通衣架大小，旅行宿舍神器</div>
+<div class="acts"><button class="btn want" onclick="setState('d04','want')">要</button><button class="btn no" onclick="setState('d04','no')">不要</button></div></div></div>
+<div class="card" id="c-d05" data-id="d05" data-rating="star" data-name="衣物压缩收纳带" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d05.jpg" muted loop playsinline data-src="clips/d05.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">衣物压缩收纳带</div><div class="desc">羽绒服毛衣一捆束起，换季衣柜省一半空间</div>
+<div class="acts"><button class="btn want" onclick="setState('d05','want')">要</button><button class="btn no" onclick="setState('d05','no')">不要</button></div></div></div>
+<div class="card" id="c-d06" data-id="d06" data-rating="no" data-name="衣架延长挂钩" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d06.jpg" muted loop playsinline data-src="clips/d06.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">衣架延长挂钩</div><div class="desc">加高挂钩，厚衣服衣架不再难拔</div>
+<div class="acts"><button class="btn want" onclick="setState('d06','want')">要</button><button class="btn no" onclick="setState('d06','no')">不要</button></div></div></div>
+<div class="card" id="c-d07" data-id="d07" data-rating="ok" data-name="帽子收纳挂钩" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d07.jpg" muted loop playsinline data-src="clips/d07.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">帽子收纳挂钩</div><div class="desc">一钩挂多顶棒球帽，不变形不压扁</div>
+<div class="acts"><button class="btn want" onclick="setState('d07','want')">要</button><button class="btn no" onclick="setState('d07','no')">不要</button></div></div></div>
+<div class="card" id="c-d08" data-id="d08" data-rating="no" data-name="折叠多层衣架" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d08.jpg" muted loop playsinline data-src="clips/d08.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">折叠多层衣架</div><div class="desc">一个钩挂多件省空间，但取放容易乱</div>
+<div class="acts"><button class="btn want" onclick="setState('d08','want')">要</button><button class="btn no" onclick="setState('d08','no')">不要</button></div></div></div>
+<div class="card" id="c-d09" data-id="d09" data-rating="no" data-name="壁挂衣架收纳架" data-cat="晾晒衣物">
+<div class="thumb"><video preload="none" poster="thumbs/d09.jpg" muted loop playsinline data-src="clips/d09.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">壁挂衣架收纳架</div><div class="desc">闲置衣架集中上墙</div>
+<div class="acts"><button class="btn want" onclick="setState('d09','want')">要</button><button class="btn no" onclick="setState('d09','no')">不要</button></div></div></div>
+<div class="card" id="c-s01" data-id="s01" data-rating="star" data-name="拖把扫帚壁挂架" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s01.jpg" muted loop playsinline data-src="clips/s01.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">拖把扫帚壁挂架</div><div class="desc">吸盘免打孔，长柄清洁工具全部上墙</div>
+<div class="acts"><button class="btn want" onclick="setState('s01','want')">要</button><button class="btn no" onclick="setState('s01','no')">不要</button></div></div></div>
+<div class="card" id="c-s02" data-id="s02" data-rating="ok" data-name="伸缩手风琴挂钩" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s02.jpg" muted loop playsinline data-src="clips/s02.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">伸缩手风琴挂钩</div><div class="desc">木块拼接可拉长缩短，挂钩间距随物品调</div>
+<div class="acts"><button class="btn want" onclick="setState('s02','want')">要</button><button class="btn no" onclick="setState('s02','no')">不要</button></div></div></div>
+<div class="card" id="c-s03" data-id="s03" data-rating="star" data-name="U形多功能小挂钩" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s03.jpg" muted loop playsinline data-src="clips/s03.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">U形多功能小挂钩</div><div class="desc">软胶U形卡门边桌边柜边，几块钱随处挂</div>
+<div class="acts"><button class="btn want" onclick="setState('s03','want')">要</button><button class="btn no" onclick="setState('s03','no')">不要</button></div></div></div>
+<div class="card" id="c-s04" data-id="s04" data-rating="star" data-name="模块化透明鞋盒" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s04.jpg" muted loop playsinline data-src="clips/s04.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">模块化透明鞋盒</div><div class="desc">抽屉式透明鞋盒自由叠，找鞋不翻箱倒柜</div>
+<div class="acts"><button class="btn want" onclick="setState('s04','want')">要</button><button class="btn no" onclick="setState('s04','no')">不要</button></div></div></div>
+<div class="card" id="c-s05" data-id="s05" data-rating="no" data-name="省力窗把手" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s05.jpg" muted loop playsinline data-src="clips/s05.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">省力窗把手</div><div class="desc">推拉窗省力+防夹手，需匹配窗型</div>
+<div class="acts"><button class="btn want" onclick="setState('s05','want')">要</button><button class="btn no" onclick="setState('s05','no')">不要</button></div></div></div>
+<div class="card" id="c-s06" data-id="s06" data-rating="star" data-name="多功能伸缩杆" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s06.jpg" muted loop playsinline data-src="clips/s06.mp4"></video><span class="badge star">⭐ 值得买</span></div>
+<div class="body"><div class="name">多功能伸缩杆</div><div class="desc">一根杆顶晾衣/窗帘/挂物杆，免打孔</div>
+<div class="acts"><button class="btn want" onclick="setState('s06','want')">要</button><button class="btn no" onclick="setState('s06','no')">不要</button></div></div></div>
+<div class="card" id="c-s07" data-id="s07" data-rating="ok" data-name="手机吸盘支架" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s07.jpg" muted loop playsinline data-src="clips/s07.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">手机吸盘支架</div><div class="desc">强吸盘吸玻璃固定手机，导航追剧两用</div>
+<div class="acts"><button class="btn want" onclick="setState('s07','want')">要</button><button class="btn no" onclick="setState('s07','no')">不要</button></div></div></div>
+<div class="card" id="c-s08" data-id="s08" data-rating="ok" data-name="伸缩淋浴杆" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s08.jpg" muted loop playsinline data-src="clips/s08.mp4"></video><span class="badge ok">👍 看需求</span></div>
+<div class="body"><div class="name">伸缩淋浴杆</div><div class="desc">1.2-2.1米可调，吸盘免打孔，租房适用</div>
+<div class="acts"><button class="btn want" onclick="setState('s08','want')">要</button><button class="btn no" onclick="setState('s08','no')">不要</button></div></div></div>
+<div class="card" id="c-s09" data-id="s09" data-rating="no" data-name="门窗固定器" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s09.jpg" muted loop playsinline data-src="clips/s09.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">门窗固定器</div><div class="desc">锁定门窗开合角度，防风吹/儿童安全</div>
+<div class="acts"><button class="btn want" onclick="setState('s09','want')">要</button><button class="btn no" onclick="setState('s09','no')">不要</button></div></div></div>
+<div class="card" id="c-s10" data-id="s10" data-rating="no" data-name="隐形折叠门把手" data-cat="收纳清洁">
+<div class="thumb"><video preload="none" poster="thumbs/s10.jpg" muted loop playsinline data-src="clips/s10.mp4"></video><span class="badge no">😐 一般般</span></div>
+<div class="body"><div class="name">隐形折叠门把手</div><div class="desc">把手收回门内门后无障碍，但需换门</div>
+<div class="acts"><button class="btn want" onclick="setState('s10','want')">要</button><button class="btn no" onclick="setState('s10','no')">不要</button></div></div></div></div></div>
+<div class="foot"><div class="count" id="cnt">已选 0 件「要」</div>
+<button class="clearbtn" onclick="clearAll()">清空</button>
+<button class="sendbtn" onclick="send()">发送选择 →</button></div>
+</div>
+<div id="modal"><div class="box"><b>你的选择清单</b><textarea id="mtext" readonly></textarea>
+<button class="copybtn" onclick="copyList()">📋 复制（粘贴到对话发给我）</button>
+<button class="closebtn" onclick="document.getElementById('modal').style.display='none'">关闭</button></div></div>
+<script>
+const LS='haowu_sel_v1';let state={};try{state=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+function paint(id){const c=document.getElementById('c-'+id);c.classList.remove('sel-want','sel-no');
+if(state[id]==='want')c.classList.add('sel-want');if(state[id]==='no')c.classList.add('sel-no');}
+function setState(id,v){state[id]===v?delete state[id]:state[id]=v;paint(id);save();upd();}
+function upd(){const w=Object.values(state).filter(x=>x==='want').length;
+document.getElementById('cnt').textContent='已选 '+w+' 件「要」';}
+function filt(f,el){document.querySelectorAll('.chip[data-f]').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+document.querySelectorAll('.card').forEach(c=>{c.style.display=(f==='all'||c.dataset.rating===f)?'':'none';});}
+function allStar(){document.querySelectorAll('.card').forEach(c=>{if(c.dataset.rating==='star'){state[c.dataset.id]='want';paint(c.dataset.id);}});save();upd();}
+function clearAll(){state={};save();document.querySelectorAll('.card').forEach(c=>paint(c.dataset.id));upd();}
+function counts(){const m={all:0,star:0,ok:0,no:0};document.querySelectorAll('.card').forEach(c=>{m.all++;m[c.dataset.rating]++;});
+for(const k in m){const e=document.getElementById('n-'+k);if(e)e.textContent='('+m[k]+')';}}
+function buildMsg(){const want=[];document.querySelectorAll('.card').forEach(c=>{if(state[c.dataset.id]==='want')want.push(c.dataset.name+'（'+c.dataset.cat+'）');});
+return '我在《哪个设计鬼才发明的》好物视频清单里确认要买这 '+want.length+' 件：\n'+want.map((s,i)=>(i+1)+'. '+s).join('\n')+
+'\n\n请帮我上淘宝逐个搜索挑选：对比价格、销量、店铺评价，每件给1-2个候选（含价格和链接关键词），汇总成清单给我确认。';}
+function send(){const want=[];document.querySelectorAll('.card').forEach(c=>{if(state[c.dataset.id]==='want')want.push(1);});
+if(!want.length){alert('还没有勾选任何「要」的物品');return;}
+if(window.hermes&&window.hermes.send){window.hermes.send(buildMsg());return;}
+document.getElementById('mtext').value=buildMsg();document.getElementById('modal').style.display='flex';}
+function copyList(){const t=document.getElementById('mtext');t.select();
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>alert('已复制！去 Hermes 对话里粘贴给我即可'));}
+else{document.execCommand('copy');alert('已复制！去 Hermes 对话里粘贴给我即可');}}
+// 滚动懒加载+自动播放（scroll方案，全环境可靠）：进入视口±200px即加载播放，远离暂停省流量
+function visRange(){return window.innerHeight||document.documentElement.clientHeight||800;}
+function loadVisible(){const vh=visRange();document.querySelectorAll('.thumb video').forEach(v=>{
+const r=v.getBoundingClientRect();
+if(r.bottom>-200&&r.top<vh+200){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{});}
+else if(v.src&&(r.bottom<-400||r.top>vh+400)){v.pause();}});}
+let _t=false;window.addEventListener('scroll',()=>{if(!_t){_t=setTimeout(()=>{_t=false;loadVisible();},120);}},{passive:true});
+window.addEventListener('resize',loadVisible);loadVisible();
+counts();upd();Object.keys(state).forEach(paint);
+</script></body></html>
