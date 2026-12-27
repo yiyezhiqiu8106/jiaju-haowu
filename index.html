@@ -234,12 +234,19 @@ document.getElementById('mtext').value=buildMsg();document.getElementById('modal
 function copyList(){const t=document.getElementById('mtext');t.select();
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>alert('已复制！去 Hermes 对话里粘贴给我即可'));}
 else{document.execCommand('copy');alert('已复制！去 Hermes 对话里粘贴给我即可');}}
-// 滚动懒加载+自动播放（scroll方案，全环境可靠）：进入视口±200px即加载播放，远离暂停省流量
+// 滚动懒加载+单播放防卡顿：视口内才加载；只播可见度最高的一张，其余全部暂停；点视频手动播放/暂停
 function visRange(){return window.innerHeight||document.documentElement.clientHeight||800;}
-function loadVisible(){const vh=visRange();document.querySelectorAll('.thumb video').forEach(v=>{
-const r=v.getBoundingClientRect();
-if(r.bottom>-200&&r.top<vh+200){if(!v.src)v.src=v.dataset.src;if(v.paused)v.play().catch(()=>{});}
-else if(v.src&&(r.bottom<-400||r.top>vh+400)){v.pause();}});}
+function pauseOthers(keep){document.querySelectorAll('.thumb video').forEach(v=>{if(v!==keep&&!v.paused)v.pause();});}
+function loadVisible(){const vh=visRange();let best=null,bestH=0,bestRect=null;
+document.querySelectorAll('.thumb video').forEach(v=>{const r=v.getBoundingClientRect();
+const vis=Math.min(r.bottom,vh)-Math.max(r.top,0);
+if(vis>bestH){bestH=vis;best=v;bestRect=r;}
+if(r.bottom>0&&r.top<vh){if(!v.src)v.src=v.dataset.src;}
+else if(v.src&&(r.bottom<-150||r.top>vh+150)){v.pause();}});
+if(best&&bestH>bestRect.height*0.5){pauseOthers(best);if(best.paused&&!best.dataset.up)best.play().catch(()=>{});}}
+document.querySelectorAll('.thumb video').forEach(v=>v.addEventListener('click',()=>{
+if(v.paused){if(!v.src)v.src=v.dataset.src;delete v.dataset.up;pauseOthers(v);v.play().catch(()=>{});}
+else{v.pause();v.dataset.up='1';}}));
 let _t=false;window.addEventListener('scroll',()=>{if(!_t){_t=setTimeout(()=>{_t=false;loadVisible();},120);}},{passive:true});
 window.addEventListener('resize',loadVisible);loadVisible();
 counts();upd();Object.keys(state).forEach(paint);
